@@ -2,7 +2,8 @@ package github
 
 import (
 	"context"
-	"encoding/json"
+	jsonv1 "encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"os/exec"
 
@@ -95,7 +96,7 @@ func GetPagesInfo(repo string) (*PagesInfo, error) {
 	}
 
 	var info PagesInfo
-	if err := json.Unmarshal(out, &info); err != nil {
+	if err := json.Unmarshal(out, &info, jsonv1.DefaultOptionsV1()); err != nil {
 		return nil, fmt.Errorf("failed to parse Pages info: %w", err)
 	}
 	return &info, nil

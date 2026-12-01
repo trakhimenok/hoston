@@ -84,7 +84,8 @@ func (c *Client) SetCustomNameservers(domain string, nameservers []string) error
 	if err != nil {
 		return fmt.Errorf("API request failed: %w", err)
 	}
-	defer resp.Body.Close()
+	// Response cleanup must not replace the request/read result.
+	defer func() { _ = resp.Body.Close() }()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -129,7 +130,8 @@ func (c *Client) GetNameservers(domain string) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("API request failed: %w", err)
 	}
-	defer resp.Body.Close()
+	// Response cleanup must not replace the request/read result.
+	defer func() { _ = resp.Body.Close() }()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {

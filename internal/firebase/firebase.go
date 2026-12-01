@@ -2,7 +2,8 @@ package firebase
 
 import (
 	"context"
-	"encoding/json"
+	jsonv1 "encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"os"
@@ -109,7 +110,7 @@ func SiteExists(projectID, siteName string) (bool, error) {
 			Sites []siteEntry `json:"sites"`
 		} `json:"result"`
 	}
-	if err := json.Unmarshal(out, &envelope); err == nil && len(envelope.Result.Sites) > 0 {
+	if err := json.Unmarshal(out, &envelope, jsonv1.DefaultOptionsV1()); err == nil && len(envelope.Result.Sites) > 0 {
 		for _, s := range envelope.Result.Sites {
 			if matchesSite(s.Name) {
 				return true, nil
@@ -122,7 +123,7 @@ func SiteExists(projectID, siteName string) (bool, error) {
 	var flat struct {
 		Sites []siteEntry `json:"sites"`
 	}
-	if err := json.Unmarshal(out, &flat); err != nil {
+	if err := json.Unmarshal(out, &flat, jsonv1.DefaultOptionsV1()); err != nil {
 		return false, fmt.Errorf("failed to parse sites response: %w", err)
 	}
 	for _, s := range flat.Sites {
@@ -155,7 +156,8 @@ func DeployPlaceholder(projectID, siteName, domain string) error {
 	if err != nil {
 		return fmt.Errorf("failed to create temp dir: %w", err)
 	}
-	defer os.RemoveAll(dir)
+	// Preserve the deployment result if temporary-directory cleanup fails.
+	defer func() { _ = os.RemoveAll(dir) }()
 
 	// firebase.json
 	fbJSON := fmt.Sprintf(`{

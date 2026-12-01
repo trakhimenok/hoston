@@ -89,7 +89,7 @@ func CheckHTTPS(domain string) error {
 	if err != nil {
 		return fmt.Errorf("HTTPS connection failed for %s: %w", domain, err)
 	}
-	conn.Close()
+	_ = conn.Close()
 	return nil
 }
 

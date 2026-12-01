@@ -94,7 +94,8 @@ func (c *Client) upsertExisting(ctx context.Context, rc *cf.ResourceContainer, z
 	if err != nil {
 		return fmt.Errorf("failed to look up existing %s record for %s: %w", record.Type, record.Name, err)
 	}
-	for _, r := range existing {
+	if len(existing) > 0 {
+		r := existing[0]
 		_, err := c.api.UpdateDNSRecord(ctx, rc, cf.UpdateDNSRecordParams{
 			ID:      r.ID,
 			Type:    record.Type,
