@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
 	"os"
 	"strings"
@@ -28,7 +27,6 @@ var (
 	titleStyle   = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("12"))
 	successStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("10"))
 	warnStyle    = lipgloss.NewStyle().Foreground(lipgloss.Color("11"))
-	errorStyle   = lipgloss.NewStyle().Foreground(lipgloss.Color("9"))
 	stepStyle    = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("14"))
 )
 
@@ -313,7 +311,7 @@ func RunSetup(ctx context.Context, cfg SetupConfig) error {
 				fmt.Println(warnStyle.Render(fmt.Sprintf("  ⚠ %s — not reachable: %v", checkURL, err)))
 			} else {
 				body, _ := io.ReadAll(io.LimitReader(resp.Body, 8192))
-				resp.Body.Close()
+				_ = resp.Body.Close()
 				if strings.Contains(string(body), "Site Not Found") {
 					fmt.Println(warnStyle.Render(fmt.Sprintf("  ⚠ %s → \"Site Not Found\"", checkURL)))
 					fmt.Println("    Deploying a placeholder page...")
@@ -347,7 +345,7 @@ func RunSetup(ctx context.Context, cfg SetupConfig) error {
 				fmt.Println(warnStyle.Render(fmt.Sprintf("  ⚠ Site not responding yet: %v", err)))
 				fmt.Println("    This may resolve once DNS fully propagates.")
 			} else {
-				resp.Body.Close()
+				_ = resp.Body.Close()
 				fmt.Println(successStyle.Render(fmt.Sprintf("  ✓ https://%s → %d OK", domain, resp.StatusCode)))
 			}
 		}
@@ -449,39 +447,6 @@ func collectHostingParams(hp provider.HostingProvider, domain string) (map[strin
 		// Unknown provider — no extra params required.
 		return map[string]string{}, nil
 	}
-}
-
-// ---------------------------------------------------------------------------
-// getPublicIP — utility for discovering the machine's public IP.
-// ---------------------------------------------------------------------------
-
-// getPublicIP queries an external service for the machine's public IPv4
-// address. Returns an empty string on any failure. The caller can fall back to
-// manual entry or an alternative detection method.
-func getPublicIP(ctx context.Context) string {
-	client := &http.Client{Timeout: 15 * time.Second}
-
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.ipify.org", nil)
-	if err != nil {
-		return ""
-	}
-
-	resp, err := client.Do(req)
-	if err != nil {
-		return ""
-	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return ""
-	}
-
-	ip := strings.TrimSpace(string(body))
-	if net.ParseIP(ip) != nil {
-		return ip
-	}
-	return ""
 }
 
 // nsMatch checks whether all expected nameservers appear in the current list.

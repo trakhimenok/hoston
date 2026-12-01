@@ -52,7 +52,7 @@ func newTestClient(server *httptest.Server) *Client {
 func TestSetCustomNameservers_Success(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/xml")
-		fmt.Fprint(w, successSetCustomXML)
+		_, _ = fmt.Fprint(w, successSetCustomXML)
 	}))
 	defer server.Close()
 
@@ -68,7 +68,7 @@ func TestSetCustomNameservers_Success(t *testing.T) {
 func TestSetCustomNameservers_APIError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/xml")
-		fmt.Fprint(w, errorSetCustomXML)
+		_, _ = fmt.Fprint(w, errorSetCustomXML)
 	}))
 	defer server.Close()
 
@@ -89,7 +89,7 @@ func TestSetCustomNameservers_ServerError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Respond with an HTTP 500 and invalid XML so both layers can be exercised.
 		w.WriteHeader(http.StatusInternalServerError)
-		fmt.Fprint(w, "internal server error")
+		_, _ = fmt.Fprint(w, "internal server error")
 	}))
 	defer server.Close()
 
@@ -124,7 +124,7 @@ func TestSetCustomNameservers_InvalidDomain(t *testing.T) {
 func TestGetNameservers_Success(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/xml")
-		fmt.Fprint(w, successGetListXML)
+		_, _ = fmt.Fprint(w, successGetListXML)
 	}))
 	defer server.Close()
 
@@ -150,7 +150,7 @@ func TestGetNameservers_Success(t *testing.T) {
 func TestGetNameservers_APIError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/xml")
-		fmt.Fprint(w, errorSetCustomXML)
+		_, _ = fmt.Fprint(w, errorSetCustomXML)
 	}))
 	defer server.Close()
 
@@ -198,7 +198,7 @@ func TestQueryParametersPresent(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		capturedQuery = r.URL.RawQuery
 		w.Header().Set("Content-Type", "text/xml")
-		fmt.Fprint(w, successSetCustomXML)
+		_, _ = fmt.Fprint(w, successSetCustomXML)
 	}))
 	defer server.Close()
 

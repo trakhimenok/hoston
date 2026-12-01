@@ -156,7 +156,8 @@ func DeployPlaceholder(projectID, siteName, domain string) error {
 	if err != nil {
 		return fmt.Errorf("failed to create temp dir: %w", err)
 	}
-	defer os.RemoveAll(dir)
+	// Preserve the deployment result if temporary-directory cleanup fails.
+	defer func() { _ = os.RemoveAll(dir) }()
 
 	// firebase.json
 	fbJSON := fmt.Sprintf(`{
