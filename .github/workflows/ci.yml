@@ -21,6 +21,9 @@ jobs:
     env:
       GOTOOLCHAIN: local
       CGO_ENABLED: '1'
+      # Baseline: 92/673 statements (13.67%) with only local CheckHTTPS exclusions.
+      # CI includes those tests; round the measured baseline down, never lower it.
+      min_test_coverage_percent: '13'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,7 +37,25 @@ jobs:
           test "$(go env GOVERSION)" = 'go1.27.4'
       # No test selection: include the existing CheckHTTPS DNS/TCP tests.
       - name: Test all packages with race detection
-        run: go test -race -count=1 -timeout=5m -v ./...
+        run: go test -race -count=1 -timeout=5m -coverpkg=./... -coverprofile=coverage.out -v ./...
+      - name: Enforce measured all-package coverage floor
+        run: |
+          # -coverpkg profiles can repeat blocks across test binaries. Merge hits.
+          awk -v floor="$min_test_coverage_percent" '
+            NR > 1 {
+              statements[$1] = $2
+              if ($3 > 0) hit[$1] = 1
+            }
+            END {
+              for (block in statements) {
+                total += statements[block]
+                if (hit[block]) covered += statements[block]
+              }
+              if (total == 0) exit 1
+              printf "Coverage: %d/%d statements (%.2f%%); minimum %d%%\n", covered, total, 100*covered/total, floor
+              if (100*covered < floor*total) exit 1
+            }
+          ' coverage.out
       - name: Vet all packages
         run: go vet ./...
       - name: Build all packages
