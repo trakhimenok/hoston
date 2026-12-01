@@ -1,10 +1,6 @@
 package credentials
 
-import (
-	"encoding/json"
-
-	gokeychain "github.com/keybase/go-keychain"
-)
+import gokeychain "github.com/keybase/go-keychain"
 
 const (
 	serviceName = "hoston"
@@ -44,8 +40,8 @@ func (k *KeychainStore) load() error {
 		return nil
 	}
 
-	m := make(map[string]string)
-	if err := json.Unmarshal([]byte(raw), &m); err != nil {
+	m, err := decodeCache(raw)
+	if err != nil {
 		return err
 	}
 	k.cache = m
@@ -54,7 +50,7 @@ func (k *KeychainStore) load() error {
 
 // flush writes the cache back to the single keychain item.
 func (k *KeychainStore) flush() error {
-	b, err := json.Marshal(k.cache)
+	b, err := encodeCache(k.cache)
 	if err != nil {
 		return err
 	}
