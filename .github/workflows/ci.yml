@@ -42,7 +42,10 @@ jobs:
         run: |
           # -coverpkg profiles can repeat blocks across test binaries. Merge hits.
           awk -v floor="$min_test_coverage_percent" '
-            NR > 1 {
+            NR == 1 { if ($0 != "mode: atomic") invalid = 1; next }
+            {
+              if (NF != 3 || $2 !~ /^[0-9]+$/ || $3 !~ /^[0-9]+$/) { invalid = 1; next }
+              if (($1 in statements) && statements[$1] != $2) invalid = 1
               statements[$1] = $2
               if ($3 > 0) hit[$1] = 1
             }
@@ -51,7 +54,7 @@ jobs:
                 total += statements[block]
                 if (hit[block]) covered += statements[block]
               }
-              if (total == 0) exit 1
+              if (invalid || total == 0) exit 1
               printf "Coverage: %d/%d statements (%.2f%%); minimum %d%%\n", covered, total, 100*covered/total, floor
               if (100*covered < floor*total) exit 1
             }
